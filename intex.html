@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>RENA - 3D Tulip Bouquet</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #050304;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    font-family: Georgia, serif;
+    touch-action: none;
+    user-select: none;
+  }
+  canvas {
+    width: min(98vw, 480px);
+    height: min(80vh, 660px);
+    display: block;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  .text-wrap {
+    text-align: center;
+    margin-top: -14px;
+    pointer-events: none;
+  }
+  h1 {
+    color: #ffdce6;
+    font-size: 36px;
+    letter-spacing: 12px;
+    text-indent: 12px;
+    text-shadow: 0 0 18px #ff4f87, 0 0 40px #9c1a43;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div class="text-wrap">
+  <h1>RENA</h1>
+</div>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+const W = 420;
+const H = 560;
+canvas.width = W;
+canvas.height = H;
+
+let rotY = 0;
+let rotX = -0.18;
+let targetRotY = 0;
+let targetRotX = -0.18;
+let isDragging = false;
+let lastX = 0, lastY = 0;
+let autoRotate = true;
+
+function pointerDown(x, y) {
+  isDragging = true;
+  autoRotate = false;
+  lastX = x;
+  lastY = y;
+}
+function pointerMove(x, y) {
+  if (!isDragging) return;
+  const dx = x - lastX;
+  const dy = y - lastY;
+  targetRotY += dx * 0.012;
+  targetRotX = Math.max(-1.05, Math.min(0.85, targetRotX + dy * 0.009));
+  lastX = x;
+  lastY = y;
+}
+function pointerUp()
