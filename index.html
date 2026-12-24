@@ -9,17 +9,17 @@
     html, body {
       width: 100%;
       height: 100%;
-      background: #090708;
+      background: #080507;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: 'Courier New', Courier, monospace, system-ui;
     }
     .wrap {
       position: relative;
-      width: min(100vw, 520px);
-      height: min(100vh, 920px);
+      width: min(100vw, 540px);
+      height: min(100vh, 940px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -30,21 +30,41 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
-    .title {
+    .title-box {
       position: absolute;
-      top: 11%;
-      color: #fff3f7;
-      font-size: clamp(28px, 7vw, 44px);
-      font-weight: 700;
-      letter-spacing: 0.24em;
-      text-shadow: 0 0 18px rgba(255, 130, 175, 0.75), 0 0 38px rgba(235, 90, 145, 0.45);
+      top: 8%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       pointer-events: none;
+      z-index: 10;
+    }
+    .title {
+      color: #fff2f6;
+      font-size: clamp(32px, 8vw, 46px);
+      font-weight: 900;
+      letter-spacing: 0.28em;
+      text-shadow: 
+        0 0 12px rgba(255, 120, 160, 0.9),
+        0 0 24px rgba(235, 70, 130, 0.6),
+        0 0 40px rgba(255, 150, 180, 0.4);
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      color: #f7a4bf;
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      opacity: 0.85;
+      text-shadow: 0 0 8px rgba(255, 100, 150, 0.5);
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="title">YAGIS</div>
+    <div class="title-box">
+      <div class="title">YAGIS</div>
+      <div class="subtitle">🌷 ESPECIALLY FOR YOU 🌷</div>
+    </div>
     <canvas id="c"></canvas>
   </div>
 
@@ -52,9 +72,8 @@
     const canvas = document.getElementById("c");
     const ctx = canvas.getContext("2d");
 
-    // Düşük çözünürlüklü piksel ızgarası (diamondart hissi)
-    const W = 128;
-    const H = 192;
+    const W = 160;
+    const H = 224;
     canvas.width = W;
     canvas.height = H;
 
@@ -63,156 +82,7 @@
       if (s <= 0) s += 2147483646;
       return () => (s = (s * 16807) % 2147483647) / 2147483647;
     }
-
     const rand = seededRand(20261224);
 
-    const sparkles = Array.from({ length: 48 }, () => ({
-      x: rand() * W,
-      y: rand() * H,
-      s: rand() < 0.7 ? 1 : 2,
-      speed: 0.12 + rand() * 0.28,
-      phase: rand() * Math.PI * 2,
-      alpha: 0.25 + rand() * 0.65
-    }));
-
-    const tulips = [
-      { x: 64, y: 74, sc: 1.05, rot: 0.00, delay: 0.05 },
-      { x: 48, y: 80, sc: 0.96, rot: -0.22, delay: 0.14 },
-      { x: 80, y: 80, sc: 0.96, rot: 0.22, delay: 0.18 },
-      { x: 56, y: 65, sc: 0.92, rot: -0.14, delay: 0.24 },
-      { x: 73, y: 65, sc: 0.92, rot: 0.14, delay: 0.28 },
-      { x: 41, y: 92, sc: 0.85, rot: -0.35, delay: 0.34 },
-      { x: 87, y: 92, sc: 0.85, rot: 0.35, delay: 0.38 },
-      { x: 64, y: 88, sc: 0.90, rot: 0.02, delay: 0.42 }
-    ];
-
-    function px(x, y, color, a = 1) {
-      ctx.globalAlpha = Math.max(0, Math.min(1, a));
-      ctx.fillStyle = color;
-      ctx.fillRect(Math.floor(x), Math.floor(y), 1, 1);
-    }
-
-    function drawKraftWrap(progress) {
-      const topY = 86;
-      const botY = 166;
-      const rows = Math.floor((botY - topY) * progress);
-
-      for (let dy = 0; dy <= rows; dy++) {
-        const t = dy / (botY - topY);
-        const halfW = 36 - t * 25;
-        for (let dx = -Math.ceil(halfW); dx <= Math.ceil(halfW); dx++) {
-          const x = 64 + dx;
-          const y = topY + dy;
-          const edge = Math.abs(dx) / halfW;
-          if (edge > 1) continue;
-
-          const grain = (Math.sin(x * 1.7 + y * 0.9) + Math.cos(x * 0.5 - y * 2.1)) * 0.5;
-          const fold = Math.abs(dx) < 3 ? -14 : 0;
-          const shade = edge > 0.84 ? -28 : (t * -18 + grain * 14 + fold);
-
-          const r = Math.max(40, Math.min(220, 152 + shade));
-          const g = Math.max(32, Math.min(195, 126 + shade * 0.9));
-          const b = Math.max(28, Math.min(170, 102 + shade * 0.8));
-          px(x, y, `rgb(${r|0},${g|0},${b|0})`);
-        }
-      }
-    }
-
-    function drawRibbon(progress) {
-      if (progress <= 0) return;
-      const cy = 148;
-      const a = Math.min(1, progress * 1.6);
-
-      // Kurdele şeridi
-      for (let x = 44; x <= 84; x++) {
-        const wave = Math.sin((x - 64) * 0.14) * 2;
-        px(x, cy + wave, "#e07a9d", a);
-        px(x, cy + 1 + wave, "#c6587e", a);
-        px(x, cy + 2 + wave, "#8e3456", a);
-      }
-
-      // Fiyonk kanatları ve kuyruklar
-      for (let i = 0; i < 14 * progress; i++) {
-        px(64 - 4 - i, cy - 3 - i * 0.35, "#f29cb9", a);
-        px(64 + 4 + i, cy - 3 - i * 0.35, "#f29cb9", a);
-        px(64 - 5 - i * 0.6, cy + 3 + i * 1.1, "#d86b90", a);
-        px(64 + 5 + i * 0.6, cy + 3 + i * 1.1, "#d86b90", a);
-      }
-    }
-
-    function drawTulip(tulip, tSec, globalP) {
-      const p = Math.max(0, Math.min(1, (globalP - tulip.delay) / 0.55));
-      if (p <= 0) return;
-
-      const sway = Math.sin(tSec * 1.8 + tulip.x * 0.1) * 1.4;
-      const cx = tulip.x + sway * 0.4;
-      const cy = tulip.y;
-
-      // Sap
-      for (let y = cy + 6; y < cy + 34 * p; y++) {
-        px(cx + Math.sin(y * 0.12) * 1.2, y, "#3f6e49", p);
-        px(cx + 1 + Math.sin(y * 0.12) * 1.2, y, "#2d5236", p);
-      }
-
-      // Lale başı (katmanlı piksel taç yapraklar)
-      const rx = 11 * tulip.sc * (0.4 + 0.6 * p);
-      const ry = 14 * tulip.sc * (0.4 + 0.6 * p);
-
-      for (let dy = -Math.ceil(ry); dy <= Math.ceil(ry * 0.65); dy++) {
-        for (let dx = -Math.ceil(rx); dx <= Math.ceil(rx); dx++) {
-          const nx = dx / rx;
-          const ny = dy / ry;
-          const cup = nx * nx + ny * ny;
-          const notch = dy < -ry * 0.25 && Math.abs(nx) < 0.32 ? 1.25 : 0;
-          if (cup + notch > 1.02) continue;
-
-          const shimmer = 0.5 + 0.5 * Math.cos(nx * 9 + tSec * 2.2);
-          let col = "#b8456e";
-          if (cup < 0.35) col = "#ffd6e5";
-          else if (cup < 0.68) col = "#f28cb0";
-          else if (shimmer > 0.72) col = "#d95b87";
-
-          px(cx + dx, cy + dy, col, p);
-        }
-      }
-    }
-
-    let start = null;
-    function frame(ts) {
-      if (!start) start = ts;
-      const tSec = (ts - start) / 1000;
-      const p = Math.min(1, tSec / 2.2);
-
-      // Yumuşak koyu zemin
-      const grad = ctx.createRadialGradient(W / 2, H * 0.42, 8, W / 2, H * 0.5, 115);
-      grad.addColorStop(0, "#24171c");
-      grad.addColorStop(1, "#090708");
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      drawKraftWrap(Math.min(1, p * 1.25));
-      for (const tulip of tulips) drawTulip(tulip, tSec, p);
-      drawRibbon(Math.max(0, (p - 0.35) / 0.65));
-
-      // Uçuşan pembe pikseller
-      for (const sp of sparkles) {
-        sp.y -= sp.speed;
-        if (sp.y < -4) {
-          sp.y = H + 2;
-          sp.x = rand() * W;
-        }
-        const pulse = 0.5 + 0.5 * Math.sin(tSec * 2.5 + sp.phase);
-        ctx.globalAlpha = sp.alpha * pulse;
-        ctx.fillStyle = pulse > 0.75 ? "#ffd4e4" : "#e37b9f";
-        ctx.fillRect(Math.floor(sp.x), Math.floor(sp.y), sp.s, sp.s);
-      }
-
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(frame);
-    }
-
-    requestAnimationFrame(frame);
-  </script>
-</body>
-</html>
+    // Ətrafda uçuşan ləçək və işıq pikselləri
+    const particles = Array
